@@ -12,7 +12,6 @@ import {
 export default function DailyClicksChart({ data }) {
   const margin = { top: 30, right: 20, left: 0, bottom: 0 };
 
-  console.log("data", data)
   return (
     <ResponsiveContainer width="100%" height={400}>
       <AreaChart data={data} margin={margin}>

@@ -25,7 +25,7 @@ export default function VariantClicksChart({ data }) {
   return (
     <ResponsiveContainer
       width="100%"
-      height={Math.max(150, chartData.length * 60)}
+      height={chartData.length * 70}
     >
       <BarChart data={chartData} layout="vertical" margin={margin}>
         <CartesianGrid horizontal={false} vertical={false} />
