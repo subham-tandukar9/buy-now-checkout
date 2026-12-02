@@ -33,6 +33,7 @@ export default function DailyClicksChart({ data }) {
         />
         <XAxis
           dataKey="date"
+          interval={3}
           stroke="#62748e"
           fontSize={12}
           tickLine={false}
