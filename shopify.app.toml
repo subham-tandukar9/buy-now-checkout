@@ -7,7 +7,7 @@ embedded = true
 name = "Buy Now Checkout"
 
 [access_scopes]
-scopes = "write_app_proxy,unauthenticated_read_checkouts,unauthenticated_write_checkouts"
+scopes = "write_app_proxy,unauthenticated_read_checkouts,unauthenticated_write_checkouts,read_orders,read_products"
 
 [app_proxy]
 url = "https://buy-now-checkout.vercel.app/apps/buy-now"
@@ -15,7 +15,11 @@ subpath = "buy-now"
 prefix = "apps"
 
 [webhooks]
-api_version = "2026-10"
+api_version = "2027-01"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/orders-create"
+  topics = ["orders/create"]
 
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/uninstalled"

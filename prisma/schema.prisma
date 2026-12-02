@@ -32,3 +32,23 @@ model Session {
   refreshToken        String?
   refreshTokenExpires DateTime?
 }
+
+model BuyNowClick {
+  id            Int      @id @default(autoincrement())
+  shop          String
+  productId     String?
+  productName   String?
+  variantId     String
+  variantName   String?
+  quantity      Int      @default(1)
+  sellingPlanId String?
+  status        String
+  error         String?
+  orderId       String?
+  convertedAt   DateTime?
+  createdAt     DateTime @default(now())
+
+  @@index([shop, createdAt])
+  @@index([shop, variantId, createdAt])
+  @@index([shop, status, createdAt])
+}
