@@ -8,38 +8,53 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { CHART_COLORS } from "../../../utils/chartTheme";
+import { formatCount } from "../../../utils/analytics";
+import ChartTooltip from "../../charts/ChartTooltip";
 
-export default function PurchaseTypeChart({
-  oneTimeClicks = 0,
-  subscriptionClicks = 0,
-}) {
-  const data = [
-    { name: "One-time", value: oneTimeClicks },
-    { name: "Subscription", value: subscriptionClicks },
-  ];
+const SERIES = [
+  { key: "oneTime", name: "One-time", color: CHART_COLORS.oneTime },
+  {
+    key: "subscriptions",
+    name: "Subscription",
+    color: CHART_COLORS.subscription,
+  },
+];
 
-  const hasData = oneTimeClicks > 0 || subscriptionClicks > 0;
+export default function PurchaseTypeChart({ totals = {} }) {
+  const values = SERIES.map(({ key }) => Number(totals[key]) || 0);
+  const total = values.reduce((sum, value) => sum + value, 0);
+
+  const hasData = total > 0;
+  const data = SERIES.map(({ name }, index) => ({
+    name,
+    value: values[index],
+  }));
   const chartData = hasData ? data : [{ name: "No data", value: 1 }];
-
-  const COLORS = ["#FF961B", "#6BC6EC"];
 
   const renderCustomizedLabel = ({ cx, cy }) => {
     if (cx == null || cy == null) return null;
 
     return (
       <>
-        <text x="50%" y="46%" textAnchor="middle" fill="#64748b" fontSize={12}>
+        <text
+          x="50%"
+          y="46%"
+          textAnchor="middle"
+          fill={CHART_COLORS.label}
+          fontSize={12}
+        >
           Total Clicks
         </text>
         <text
           x="50%"
-          y="56%"
+          y="54%"
           textAnchor="middle"
-          fill="#212121"
+          fill={CHART_COLORS.text}
           fontSize={22}
           fontWeight="bold"
         >
-          {(oneTimeClicks + subscriptionClicks).toLocaleString()}
+          {total.toLocaleString()}
         </text>
       </>
     );
@@ -58,7 +73,11 @@ export default function PurchaseTypeChart({
     return (
       <Sector
         {...props}
-        fill={!hasData ? "#E5E7EB" : COLORS[props.index % COLORS.length]}
+        fill={
+          !hasData
+            ? CHART_COLORS.track
+            : SERIES[props.index % SERIES.length].color
+        }
         stroke="none"
         fillOpacity={fillOpacity}
         style={{ transition: "fill-opacity 0.3s ease" }}
@@ -70,30 +89,21 @@ export default function PurchaseTypeChart({
     if (!active || !payload?.length || !hasData) return null;
 
     const { name, value } = payload[0].payload;
-    const total = oneTimeClicks + subscriptionClicks;
     const percentage = ((value / total) * 100).toFixed(1);
+    const series = SERIES.find((entry) => entry.name === name);
 
     return (
-      <div
-        style={{
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
-          borderRadius: 8,
-          padding: "10px 14px",
-          fontSize: 12,
-          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-        }}
-      >
-        <p style={{ margin: "0 0 6px", fontWeight: 600 }}>{name}</p>
-
-        <p style={{ margin: 0 }}>
-          Clicks: <strong>{value.toLocaleString()}</strong>
-        </p>
-
-        <p style={{ margin: "4px 0 0" }}>
-          Percentage: <strong>{percentage}%</strong>
-        </p>
-      </div>
+      <ChartTooltip
+        title={name}
+        rows={[
+          { label: "Clicks", value: formatCount(value), color: series?.color },
+          {
+            label: "Percentage",
+            value: `${percentage}%`,
+            color: CHART_COLORS.label,
+          },
+        ]}
+      />
     );
   };
 
@@ -107,7 +117,7 @@ export default function PurchaseTypeChart({
           dataKey="value"
           isAnimationActive={true}
           shape={MyCustomPie}
-          innerRadius="80%"
+          innerRadius="90%"
           outerRadius="100%"
           paddingAngle={3}
         />
@@ -119,22 +129,23 @@ export default function PurchaseTypeChart({
             <ul
               style={{
                 display: "flex",
+                flexWrap: "wrap",
                 justifyContent: "center",
-                gap: "24px",
+                gap: "10px 18px",
                 listStyle: "none",
                 padding: 0,
                 margin: "20px 0 0",
               }}
             >
-              {data.map((entry, index) => (
+              {data.map(({ name, value }, index) => (
                 <li
-                  key={entry.name}
+                  key={name}
                   style={{
                     display: "flex",
                     alignItems: "center",
                     gap: "6px",
                     fontSize: "12px",
-                    color: "#212121",
+                    color: CHART_COLORS.text,
                   }}
                 >
                   <span
@@ -142,10 +153,10 @@ export default function PurchaseTypeChart({
                       width: 10,
                       height: 10,
                       borderRadius: "50%",
-                      backgroundColor: COLORS[index],
+                      backgroundColor: SERIES[index].color,
                     }}
                   />
-                  {entry.name}:<strong>{entry.value.toLocaleString()}</strong>
+                  {name}:<strong>{value.toLocaleString()}</strong>
                 </li>
               ))}
             </ul>

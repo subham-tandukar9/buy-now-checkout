@@ -34,5 +34,9 @@ redirect_urls = [
   "https://buy-now-checkout.vercel.app/auth/callback"
 ]
 
+[network_access]
+allowed_navigation_hosts = []
+allowed_sources = [ "https://buy-now-checkout.vercel.app" ]
+
 [build]
 automatically_update_urls_on_dev = true
